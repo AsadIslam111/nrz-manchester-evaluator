@@ -1,0 +1,195 @@
+\documentclass[12pt]{report}
+\usepackage[a4paper, left=3.17cm, right=3.17cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{chemformula}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{tabularx,booktabs}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{comment}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage{cite}
+\usepackage[colorlinks, linkcolor=black, anchorcolor=black, citecolor=black]{hyperref}
+\usepackage{graphicx}
+\setlength{\parskip}{0.5em}
+\title{Data Communication Pipeline Simulator}
+
+\usepackage{fancyhdr}
+\fancyhf{}
+\rfoot{%
+  \footnotesize
+  \textcopyright~Dept. of Computer Science and Engineering, GUB\\
+}
+
+\begin{document}
+    \input{title/title.tex}
+    \tableofcontents
+  
+\newpage
+\chapter{Introduction}
+
+\section{Overview}
+This project is a MATLAB-based Data Communication Pipeline Simulator developed to visualize and analyze the processes involved in data transmission across physical and data link layers. It provides an interactive App Designer interface where users can input text, encode it into binary, apply Forward Error Correction (FEC), encode the bits into line codes (NRZ or Manchester), and simulate transmission over a noisy channel. The system then demodulates the received signal, attempts to correct any errors, and outputs the decoded text alongside performance metrics like the Bit Error Rate (BER).
+
+\section{Motivation}
+The primary motivation behind this project is to create an educational tool that bridges the gap between theoretical data communication concepts and practical observation. Understanding the impact of noise on signal integrity, and visualizing how error-correction algorithms like Hamming (7,4) and line coding schemes operate in real-time, is crucial for designing reliable communication systems.
+
+\section{Problem Definition}
+
+\subsection{Problem Statement}
+Reliable data transmission over noisy channels is a fundamental challenge in communication networks. Signal degradation can lead to bit flips, causing data corruption. The problem addressed by this project is demonstrating how Forward Error Correction (FEC) combined with appropriate line coding mitigates these errors and ensures data integrity, even when a certain percentage of the transmitted signal is corrupted.
+
+\subsection{Complex Engineering Problem}
+The following table summarizes the engineering attributes addressed by this project.
+
+\begin{table}[htbp]
+   \centering
+    \caption{Summary of the attributes touched by the mentioned projects}
+    \begin{tabular}{|p{6.0 cm}|p{8 cm}|}
+    \toprule
+        \textbf{Name of the P Attributes} & \textbf{Explain how to address}  \\
+        \midrule
+    \textbf{P1:} Depth of knowledge required  & Required understanding of digital modulation, Hamming coding, and noise probability modeling. \\
+      \hline
+    \textbf{P2:} Range of conflicting requirements  & Balancing error correction capability (Hamming 7,4 overhead) versus transmission efficiency. \\
+      \hline
+    \textbf{P3:} Depth of analysis required  & Analyzing the Bit Error Rate (BER) and success rate of error correction under varying noise conditions. \\
+    \hline
+    \textbf{P4:} Familiarity of issues  & Addressing common issues in digital communication such as burst errors and signal degradation over noisy channels. \\ 
+    \hline
+    \textbf{P5:} Extent of applicable codes  & Adhering to standard algorithms for NRZ/Manchester encoding and block error correction codes. \\
+      \hline
+    \textbf{P6:} Extent of stakeholder involvement & Designing an intuitive GUI for educational stakeholders (students and instructors). \\
+      \hline
+    \textbf{P7:} Interdependence  & Interfacing between the physical layer (waveform generation) and data link layer (FEC logic). \\
+    \hline
+    \end{tabular}
+    \label{tab:IC}
+\end{table}
+
+\section{Design Goals/Objectives}
+\begin{itemize}
+    \item To implement a complete digital communication pipeline from text input to text output.
+    \item To visualize original, corrupted, and corrected waveforms in real-time.
+    \item To implement and evaluate Hamming (7,4) error correction.
+    \item To compare the robustness of NRZ and Manchester encoding schemes under identical noise conditions.
+    \item To automatically generate comprehensive simulation reports detailing performance metrics.
+\end{itemize}
+
+\section{Application}
+This simulation models the core principles used in real-world communication systems such as satellite links, local area networks (LANs), and digital telemetry, where noise interference is inevitable and error detection and correction are mandatory for reliable operation.
+
+\newpage
+\chapter{Design/Development/Implementation of the Project}
+
+\section{Introduction}
+The project was developed using MATLAB's App Designer, providing a cohesive Graphical User Interface (GUI) that integrates backend computation with frontend visualization. The system leverages MATLAB's matrix manipulation capabilities for efficient signal processing.
+
+\section{Project Details}
+The pipeline is divided into several discrete stages representing the OSI model's physical and data link layers:
+\begin{enumerate}
+    \item \textbf{Text to Binary:} The input string is converted into its 8-bit ASCII binary representation.
+    \item \textbf{Hamming (7,4) Encoding:} The binary stream is divided into 4-bit blocks, and 3 parity bits are added to each block, enabling the correction of single-bit errors.
+    \item \textbf{Line Coding:} The encoded bits are mapped to physical waveforms. The user can select either Non-Return-to-Zero (NRZ) or Manchester encoding.
+    \item \textbf{Noise Channel:} A random noise mask is generated based on a user-defined probability threshold, flipping corresponding bits in the waveform to simulate channel interference.
+    \item \textbf{Demodulation \& Decoding:} The noisy signal is demodulated back into bits, and the Hamming decoder identifies and corrects single-bit errors.
+    \item \textbf{Metrics Calculation:} The final Bit Error Rate (BER) is calculated, and the corrected bits are mapped back to text.
+\end{enumerate}
+
+\section{Implementation}
+
+\subsection{The workflow}
+The workflow is entirely user-driven. Upon pressing the "RUN SIMULATION" button, the application reads the input text, selected line code, and noise probability. It sequentially processes the data arrays and updates the three plotting axes (UIAxes) simultaneously to reflect the state of the data at different stages of the pipeline.
+
+\subsection{Tools and libraries}
+\begin{itemize}
+    \item \textbf{Programming Language:} MATLAB.
+    \item \textbf{Framework:} MATLAB App Designer (\texttt{matlab.apps.AppBase}).
+\end{itemize}
+
+\subsection{Implementation details}
+
+\begin{figure}[h]
+    \begin{center}
+     \includegraphics[width=0.9\textwidth]{Figures/ui_screenshot.png}
+    \end{center}
+    \caption{Data Communication Pipeline Simulator UI Overview}
+\end{figure}
+
+The UI is divided into two main panels: "Control Settings \& Metrics" for user input and numerical output, and "Waveform Visualizations" for graphical representation. The backend dynamically allocates arrays to represent waveforms, allocating 10 samples per bit to ensure clear plotting using the \texttt{stairs} function.
+
+\section{Algorithms}
+The core logic relies on the Hamming (7,4) algorithm and line coding translation. 
+
+\SetKwInput{KwInput}{Input}
+\SetKwInput{KwOutput}{Output}
+\begin{algorithm}[H]
+\DontPrintSemicolon
+  \KwInput{Binary data array \texttt{binary}}
+  \KwOutput{Encoded array \texttt{hamming\_encoded}}
+  Pad \texttt{binary} to be a multiple of 4\;
+  \For{every 4 bits $d$ in \texttt{binary}}    
+  { 
+      $p_1 \gets (d_1 + d_2 + d_4) \pmod 2$\;
+      $p_2 \gets (d_1 + d_3 + d_4) \pmod 2$\;
+      $p_3 \gets (d_2 + d_3 + d_4) \pmod 2$\;
+      Append $[p_1, p_2, d_1, p_3, d_2, d_3, d_4]$ to \texttt{hamming\_encoded}\;
+  }
+\caption{Hamming (7,4) Encoding}
+\end{algorithm}
+
+\newpage
+\chapter{Performance Evaluation}
+
+\section{Simulation Environment}
+The simulation is executed within the MATLAB environment. The tests were conducted by varying the noise probability via the UI slider and observing the resulting waveforms, Bit Error Rate (BER), and Hamming correction counts.
+
+\section{Results Analysis/Testing}
+
+\subsection{Waveform Visualizations}
+The system successfully plots the transition of data through the channel.
+
+\begin{figure}[h]
+    \begin{center}
+     \includegraphics[width=0.9\textwidth]{Figures/waveforms.png}
+    \end{center}
+    \caption{Original, Corrupted, and Corrected Waveforms}
+\end{figure}
+
+\subsection{Encoding Comparison}
+By switching between NRZ and Manchester encoding under identical noise probabilities, the simulator allows for a direct comparison of their robustness. Manchester encoding, utilizing state transitions in the middle of the bit period, often exhibits different vulnerability characteristics to burst noise compared to the level-dependent NRZ.
+
+\section{Results Overall Discussion}
+The metrics panel and the generated \texttt{simulation\_report.txt} provide a comprehensive overview. The system effectively corrects isolated single-bit errors within any 7-bit block. However, as the noise probability increases and multiple bits within a single block are flipped, the Hamming (7,4) code fails, leading to an increased final BER and corrupted text output. This accurately demonstrates the theoretical limitations of FEC mechanisms.
+
+\begin{figure}[h]
+    \begin{center}
+     \includegraphics[width=0.8\textwidth]{Figures/genarated_report.png}
+    \end{center}
+    \caption{Generated Simulation Report}
+\end{figure}
+
+\newpage
+\chapter{Conclusion}
+
+\section{Discussion}
+This project successfully implemented an end-to-end data communication pipeline simulator. It provides an intuitive interface for users to observe the physical layer (waveforms) and data link layer (error correction) working in tandem to ensure reliable transmission across a noisy channel.
+
+\section{Limitations}
+The primary limitation of the current implementation is the reliance on the Hamming (7,4) code, which is restricted to correcting only single-bit errors per block. In environments with high noise probabilities or burst errors, this FEC scheme is insufficient. Additionally, the simulation currently only supports baseband transmission (line coding) and does not implement advanced modulation schemes like QAM or PSK.
+
+\section{Scope of Future Work}
+Future enhancements could include:
+\begin{itemize}
+    \item Implementing Cyclic Redundancy Check (CRC) for more robust error detection.
+    \item Adding more complex FEC algorithms like Reed-Solomon or Convolutional codes.
+    \item Simulating specific channel models such as Additive White Gaussian Noise (AWGN) or Rayleigh fading.
+    \item Integrating audio or image transmission capabilities alongside text data.
+\end{itemize}
+
+\end{document}
